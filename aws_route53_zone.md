@@ -36,7 +36,7 @@ record. Private zones attach to a VPC for internal-only names.
 
 ```hcl
 module "route53_zone" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_route53_zone?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_route53_zone?ref=1.0.5"
 
   name        = "lab.astrolumina.ro"
   environment = "lab"

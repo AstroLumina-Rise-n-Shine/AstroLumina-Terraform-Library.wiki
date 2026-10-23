@@ -47,7 +47,7 @@ This is the module behind the AstroLumina RKE2 cluster nodes.
 
 ```hcl
 module "vm" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/kvm_vm?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/kvm_vm?ref=1.0.5"
 
   vm_name         = "rke2-cp-01"
   vcpu            = 2

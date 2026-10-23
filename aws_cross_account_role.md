@@ -37,7 +37,7 @@ here. An optional `external_id` adds confused-deputy protection, and
 
 ```hcl
 module "cross_account_role" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_cross_account_role?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_cross_account_role?ref=1.0.5"
 
   name                = "lab-cross-account-deploy"
   trusted_account_id  = "111122223333"

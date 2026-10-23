@@ -101,7 +101,7 @@ flowchart TD
     D -- "yes (Terraform code)" --> E{"HEAD already tagged?"}
     D -- "no (docs / pipeline / meta only)" --> F[Reuse latest tag<br/>cut nothing]
     E -- yes --> F
-    E -- no --> G[Cut tag:<br/>patch-increment latest semver<br/>e.g. 1.0.4 -> 1.0.5]
+    E -- no -->     G[Cut tag:<br/>patch-increment latest semver<br/>e.g. 1.0.5 -> 1.0.6]
     G --> H[git push origin tag]
     F --> I[Consumers keep pinning<br/>the existing ref]
     H --> J[Consumers bump their<br/>module source refs]
@@ -111,7 +111,7 @@ Rules encoded in the workflow:
 
 - Tags are **bare semver without a `v` prefix**; the first release is
   `1.0.0`, and later code changes auto-increment the patch
-  (`1.0.1`, `1.0.2`, … — currently at `1.0.4`).
+  (`1.0.1`, `1.0.2`, … — currently at `1.0.5`).
 - Only Terraform code changes cut a tag. Merges touching only `*.md`,
   `.github/*` or `.gitignore` reuse the latest tag.
 - An idempotent re-run of an already-tagged commit reuses that tag.
@@ -124,11 +124,11 @@ Consumers pin module sources to a released tag, not to `main`:
 
 ```hcl
 module "network" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_network?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_network?ref=1.0.5"
 }
 ```
 
-- `?ref=1.0.4` is the current released tag. Pinning means a Library merge
+- `?ref=1.0.5` is the current released tag. Pinning means a Library merge
   cannot change your environment until you deliberately bump the ref.
 - When a Library PR lands, the tag is cut by the auto-tag workflow
   (see above); consumer repos (e.g. AstroLumina-AWS labs) bump their

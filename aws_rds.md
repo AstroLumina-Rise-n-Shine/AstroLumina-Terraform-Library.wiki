@@ -55,7 +55,7 @@ lives, how big it is, and who may connect.
 
 ```hcl
 module "rds_lab" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_rds?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_rds?ref=1.0.5"
 
   name    = "lab-db"
   engine  = "postgres"
@@ -93,9 +93,9 @@ provider `endpoints` block.
 
 Covered by repository CI (`terraform fmt`, `init -backend=false` +
 `validate`, `tflint --recursive`, Trivy CRITICAL/HIGH gate). This module
-is the style reference for new data modules (e.g. the pending
-`aws_elasticache_redis`).
+is the style reference for data modules such as
+[`aws_elasticache_redis`](Redis).
 
 ## Wiki
 
-See [Redis](Redis) for the pending sibling module in the same style.
+See [Redis](Redis) for the sibling ElastiCache module.

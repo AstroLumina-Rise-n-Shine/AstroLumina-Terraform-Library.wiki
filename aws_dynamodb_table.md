@@ -43,7 +43,7 @@ for serverless demos.
 
 ```hcl
 module "sessions" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_dynamodb_table?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_dynamodb_table?ref=1.0.5"
 
   name          = "lab-sessions"
   hash_key      = "id"

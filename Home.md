@@ -15,11 +15,11 @@ a module README and the code disagree, the code wins.**
 ## Consuming a module
 
 All consumers pin module sources to a released tag. Tags are bare semver
-without a `v` prefix, and the current release is **`1.0.4`**:
+without a `v` prefix, and the current release is **`1.0.5`**:
 
 ```hcl
 module "network" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_network?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_network?ref=1.0.5"
 }
 ```
 
@@ -46,7 +46,7 @@ See [Contributing](Contributing) for how tags are cut automatically.
 | [aws_security_baseline](aws_security_baseline) | KMS key, GuardDuty, Security Hub and a full multi-region CloudTrail stack |
 | [aws_vpn](aws_vpn) | Site-to-site VPN: VPN gateway, customer gateway, dual tunnels, static routes |
 | [kvm_vm](kvm_vm) | Single KVM virtual machine on libvirt with cloud-init first-boot provisioning |
-| [Redis (aws_elasticache_redis)](Redis) | **Pending** — ElastiCache Redis module being added by a separate PR |
+| [Redis (aws_elasticache_redis)](Redis) | Private, encrypted-by-default single-node ElastiCache Redis replication group |
 
 ## Typical module composition
 
@@ -72,7 +72,7 @@ graph TD
         RDS[aws_rds]
         DDB[aws_dynamodb_table]
         S3[aws_s3_bucket]
-        REDIS["aws_elasticache_redis<br/>(pending PR)"]
+        REDIS["aws_elasticache_redis<br/>(release 1.0.5)"]
     end
 
     subgraph Edge & IAM
@@ -103,11 +103,10 @@ graph TD
     BASE -- kms_key_arn --> S3
 
     style KVM stroke-dasharray: 5 5
-    style REDIS stroke-dasharray: 5 5
 ```
 
-`kvm_vm` is independent of AWS (libvirt provider) and shown dashed;
-`aws_elasticache_redis` is being added by a separate PR — see [Redis](Redis).
+`kvm_vm` is independent of AWS (libvirt provider) and shown dashed. See
+[Redis](Redis) for the released ElastiCache module and its secure defaults.
 
 ## Validation
 
@@ -127,4 +126,4 @@ No plan or apply is ever run by this repository. See
 
 - [Contributing](Contributing) — module conventions, auto-tag release flow, `?ref=` consumption
 - One page per module — see the index above
-- [Redis](Redis) — the pending `aws_elasticache_redis` module
+- [Redis](Redis) — the `aws_elasticache_redis` module (release `1.0.5`)

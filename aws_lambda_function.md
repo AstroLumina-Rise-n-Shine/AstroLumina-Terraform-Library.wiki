@@ -43,7 +43,7 @@ for the classic demo stack.
 
 ```hcl
 module "greet" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_lambda_function?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_lambda_function?ref=1.0.5"
 
   name      = "lab-greeter"
   filename  = "${path.module}/../../lambdas/greeter.zip"

@@ -1,82 +1,109 @@
-# aws_eks
+# `aws_eks`
 
-One EKS cluster per call, workers included.
+Creates one EKS cluster and its managed worker node group per module call.
+The module is available in `AstroLumina-Terraform-Library` release `1.0.5`.
 
 [← Wiki Home](Home)
 
 ## Purpose
 
-Each call creates a complete, independent cluster: an AWS-managed control
-plane (version pinned via `kubernetes_version`) plus one Managed Node
-Group (EC2 workers EKS maintains for you). For per-environment clusters,
-call the module once per env with a different `name` and sizing — nothing
-is shared between the calls.
+Each call creates an AWS-managed EKS control plane and one Managed Node
+Group. Use separate calls, names, and sizing for separate environments.
+The caller supplies subnet IDs and a KMS key for Kubernetes secret
+envelope encryption.
 
-> **Pending PR:** Cluster Autoscaler support (OIDC provider + IRSA role +
-> least-privilege autoscaling policy scoped by cluster tag, `enable_cluster_autoscaler`
-> variable, `cluster_autoscaler_role_arn` output, ASG tags for
-> auto-discovery) is being added by a separate pull request. This page
-> documents the interface at tag `1.0.4`; the PR will be reflected here
-> and via a new release tag once merged.
+## Cluster Autoscaler support
 
-## Key inputs
+When `enable_cluster_autoscaler = true`, the module provisions the AWS
+side of Cluster Autoscaler:
 
-| Name | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | string | — | Cluster name (also prefixes the IAM roles and node group) |
-| `kubernetes_version` | string | `"1.29"` | Kubernetes control-plane version managed by EKS |
-| `subnet_ids` | list(string) | — | Explicit subnet IDs for cluster and nodes (no data-source lookup) |
-| `cluster_encryption_key_arn` | string | — | KMS key ARN for secrets envelope encryption — no default on purpose so every caller consciously picks a key |
-| `instance_types` | list(string) | `["t3.small"]` | EC2 types for the managed worker nodes |
-| `desired_size` / `min_size` / `max_size` | number | `1` / `1` / `1` | Worker node counts |
-| `tags` | map(string) | `{}` | Tags merged underneath the standard tagging |
-| `environment` | string | — | Stamped as the `Environment` tag on every object; no default |
+- An IAM OIDC provider for this EKS cluster.
+- An IRSA role trusted only by the configured Cluster Autoscaler service
+  account in this cluster.
+- A least-privilege policy that can describe scaling/EC2/EKS resources and
+  change desired capacity or terminate instances only in Auto Scaling
+  Groups tagged for this cluster.
+- The discovery tags on the managed node group:
+  `k8s.io/cluster-autoscaler/enabled=true` and
+  `k8s.io/cluster-autoscaler/<cluster-name>=owned`.
 
-## Outputs
+The Cluster Autoscaler controller itself is not installed by this Terraform
+module. Install it separately (for example, using a maintained Helm chart),
+configure its cluster auto-discovery name, and annotate its Kubernetes
+service account with the `cluster_autoscaler_role_arn` output. The role trust
+defaults to namespace `kube-system` and service account
+`cluster-autoscaler`; if the chart uses different names, set the matching
+Terraform inputs.
 
-| Name | Description |
-| --- | --- |
-| `cluster_name` | Name of the EKS cluster |
-| `cluster_endpoint` | API server endpoint of the control plane |
-| `cluster_arn` | ARN of the cluster |
-| `node_group_name` | Name of the managed worker node group |
+Cluster Autoscaler reacts to unschedulable pods by increasing node-group
+capacity up to `max_size`; it can also scale down eligible underutilized
+nodes toward `min_size`. It scales worker nodes, not application pod
+replicas; workload replica scaling is a separate concern.
 
-## Minimal usage
+When enabled, the module sets the node group's Terraform-managed initial
+`desired_size` to `min_size`. This avoids Terraform repeatedly overwriting
+the live size that Cluster Autoscaler controls. Set `min_size` and
+`max_size` to the bounds you actually want.
+
+### Enable it
 
 ```hcl
 module "eks_dev" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_eks?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_eks?ref=1.0.5"
 
-  name               = "astrolumina-development"
-  kubernetes_version = "1.29"
-  subnet_ids         = module.network.private_subnet_ids
-
+  name                       = "astrolumina-development"
+  kubernetes_version         = "1.29"
+  subnet_ids                 = module.network.private_subnet_ids
   cluster_encryption_key_arn = module.security_baseline.kms_key_arn
 
   instance_types = ["t3.small"]
   desired_size   = 1
   min_size       = 1
-  max_size       = 1
+  max_size       = 4
 
-  environment = "development"
+  enable_cluster_autoscaler = true
+  environment               = "development"
+}
+
+output "cluster_autoscaler_role_arn" {
+  value = module.eks_dev.cluster_autoscaler_role_arn
 }
 ```
 
-## Safety notes
+Pass that output as the `eks.amazonaws.com/role-arn` annotation on the
+controller's service account. The output is `null` when autoscaler support
+is disabled.
 
-- `cluster_encryption_key_arn` has no default on purpose: envelope
-  encryption for Kubernetes secrets is a conscious caller decision.
-- Workers are a Managed Node Group, not hand-made EC2: EKS owns the AMI,
-  the bootstrap and rolling updates.
-- With the pending autoscaler PR, `desired_size` should equal `min_size`
-  when `enable_cluster_autoscaler` is on, so Terraform and the Cluster
-  Autoscaler do not fight over the same knob (the PR documents this and
-  scopes the autoscaling policy by cluster tag for least privilege).
+## Key inputs
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | string | required | Cluster name and resource-name prefix |
+| `kubernetes_version` | string | `1.29` | EKS control-plane version |
+| `subnet_ids` | list(string) | required | Explicit subnet IDs for the cluster and nodes |
+| `cluster_encryption_key_arn` | string | required | KMS key ARN for Kubernetes secret envelope encryption |
+| `instance_types` | list(string) | `[t3.small]` | Managed worker instance types |
+| `desired_size` | number | `1` | Initial desired node count; the module uses `min_size` when autoscaling is enabled |
+| `min_size` | number | `1` | Minimum worker count |
+| `max_size` | number | `1` | Maximum worker count |
+| `enable_cluster_autoscaler` | bool | `false` | Create the OIDC provider, IRSA role/policy, and discovery tags |
+| `cluster_autoscaler_service_account_namespace` | string | `kube-system` | Namespace trusted by the IRSA role |
+| `cluster_autoscaler_service_account_name` | string | `cluster-autoscaler` | Service account trusted by the IRSA role |
+| `tags` | map(string) | `{}` | Additional tags |
+| `environment` | string | required | Environment tag |
+
+## Outputs
+
+| Name | Description |
+| --- | --- |
+| `cluster_name` | EKS cluster name |
+| `cluster_endpoint` | EKS API server endpoint |
+| `cluster_arn` | EKS cluster ARN |
+| `node_group_name` | Managed node group name |
+| `cluster_autoscaler_role_arn` | IRSA role ARN, or `null` when disabled |
 
 ## Validation
 
-Covered by repository CI (`terraform fmt`, `init -backend=false` +
-`validate`, `tflint --recursive`, Trivy CRITICAL/HIGH gate).
-Tested against the Floci emulator (`eks`, `ec2`, `iam`, `autoscaling`
-services); on real AWS the same code works unchanged, only provider
-endpoints and credentials differ.
+Repository CI runs Terraform formatting, initialization and validation,
+TFLint, and Trivy configuration scanning. The module creates AWS resources
+only; the caller installs and configures the in-cluster controller.

@@ -42,7 +42,7 @@ KMS key can be referenced for SSE-KMS.
 
 ```hcl
 module "artifacts" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_s3_bucket?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_s3_bucket?ref=1.0.5"
 
   name        = "lab-astrolumina-artifacts"
   environment = "lab"

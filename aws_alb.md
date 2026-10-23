@@ -54,7 +54,7 @@ from here rather than fighting defaults.
 
 ```hcl
 module "alb_lab" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_alb?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_alb?ref=1.0.5"
 
   name    = "lab-alb"
   vpc_id  = module.network.vpc_id

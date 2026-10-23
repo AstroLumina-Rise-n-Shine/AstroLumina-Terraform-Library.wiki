@@ -55,7 +55,7 @@ input for other modules ([aws_dynamodb_table](aws_dynamodb_table),
 
 ```hcl
 module "security_baseline" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_security_baseline?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_security_baseline?ref=1.0.5"
 
   name        = "lab-baseline"
 

@@ -36,7 +36,7 @@ net under every environment so runaway spend (or usage) is caught at
 
 ```hcl
 module "budget" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_budget?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_budget?ref=1.0.5"
 
   name                = "lab-monthly-cost"
   limit_amount        = "100"

@@ -43,7 +43,7 @@ while idle. Point an [aws_alb](aws_alb) target group at the service
 
 ```hcl
 module "ecs_web" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_ecs_fargate?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_ecs_fargate?ref=1.0.5"
 
   name  = "lab-ecs-web"
   image = "nginx:alpine"

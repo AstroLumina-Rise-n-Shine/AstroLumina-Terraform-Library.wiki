@@ -36,7 +36,7 @@ JSON for every service that needs an execution or instance role.
 
 ```hcl
 module "iam_role" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_iam_role?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_iam_role?ref=1.0.5"
 
   name                = "lab-s3-reader"
   assume_role_service = "lambda.amazonaws.com"

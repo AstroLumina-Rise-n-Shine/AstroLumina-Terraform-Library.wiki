@@ -40,7 +40,7 @@ should only be reachable privately.
 
 ```hcl
 module "workhorse" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_ec2_instance?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_ec2_instance?ref=1.0.5"
 
   name          = "lab-build-box"
   ami           = "ami-00000000"

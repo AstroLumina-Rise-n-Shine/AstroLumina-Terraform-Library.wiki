@@ -47,7 +47,7 @@ VPN.
 
 ```hcl
 module "vpn_lab" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_vpn?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_vpn?ref=1.0.5"
 
   name    = "lab-vpn"
   vpc_id  = module.network.vpc_id

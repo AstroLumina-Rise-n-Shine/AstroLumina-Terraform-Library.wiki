@@ -10,7 +10,7 @@ subnets, route tables, optional NAT, VPC Flow Logs.
 The "ground floor" that other AstroLumina modules
 ([aws_ec2_instance](aws_ec2_instance), [aws_ecs_fargate](aws_ecs_fargate),
 [aws_eks](aws_eks), [aws_rds](aws_rds), [aws_alb](aws_alb),
-[aws_vpn](aws_vpn), and the pending ElastiCache Redis module) expect to
+[aws_vpn](aws_vpn), and [ElastiCache Redis](Redis)) expect to
 stand on. Call it once per environment and hand the subnet IDs to
 everything built on top.
 
@@ -62,7 +62,7 @@ It creates:
 
 ```hcl
 module "network" {
-  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_network?ref=1.0.4"
+  source = "git::https://github.com/AstroLumina-Rise-n-Shine/AstroLumina-Terraform-Library.git//modules/aws_network?ref=1.0.5"
 
   name        = "lab-network"
   cidr_block  = "10.0.0.0/16"
